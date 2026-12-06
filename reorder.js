@@ -10,7 +10,7 @@ function order(cards,ids,key,id,sold,all){
  return cards.slice(0,boundary).filter(c=>!moved.has(c)).concat(promoted,cards.slice(boundary).filter(c=>!moved.has(c)));
 }
 if(typeof module!=='undefined')module.exports=order;
-root.fpReorder=async function(grid,more,keyFor,title){
+root.fpReorder=async function(grid,more,keyFor,title,verifiedIds){
  let stopped=false;const stop=()=>{stopped=true;ctl.abort()};
  const cards=()=>Array.from(grid.querySelectorAll(':scope > .product-card'));
  const id=c=>{const a=c.querySelector('a[href*="/items/"]');return a&&((a.getAttribute('href')||'').match(/\/items\/(\d+)/)||[])[1]};
@@ -18,7 +18,7 @@ root.fpReorder=async function(grid,more,keyFor,title){
  const sold=c=>!!c.querySelector('.soldout,.auto-sold-label,.waitingForSale');
  const all=new URLSearchParams(location.search).get('feelport_all')==='1';
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),1800);
- let ids;try{const r=await fetch('https://ebata-tomomi.github.io/feelport-sale-data/reorder_priority.json',{cache:'no-store',signal:ctl.signal});if(!r.ok)return;const j=await r.json();const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);if(j.as_of!==today||!Array.isArray(j.priority_ids)||!j.priority_ids.every(x=>typeof x==='string'&&/^\d+$/.test(x)))return;ids=[...new Set(j.priority_ids)];}catch(e){return;}finally{clearTimeout(timer);}
+ let ids=verifiedIds;try{if(ids===undefined){const r=await fetch('https://ebata-tomomi.github.io/feelport-sale-data/reorder_priority.json',{cache:'no-store',signal:ctl.signal});if(!r.ok)return;const j=await r.json();const day=ago=>new Date(Date.now()+9*3600000-ago*86400000).toISOString().slice(0,10);if(![day(0),day(1)].includes(j.as_of)||!Array.isArray(j.priority_ids)||!j.priority_ids.every(x=>typeof x==='string'&&/^\d+$/.test(x))||new Set(j.priority_ids).size!==j.priority_ids.length)return;ids=j.priority_ids;}}catch(e){return;}finally{clearTimeout(timer);}
  if(!ids.length||stopped||!grid.isConnected)return;
  window.addEventListener("pagehide",stop,{once:true});
  const button=more&&more.querySelector('[data-load-items-trigger]');
