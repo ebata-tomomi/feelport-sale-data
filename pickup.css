@@ -1,0 +1,15 @@
+#daily-pickup{margin-top:clamp(48px,7vw,104px)}
+#daily-pickup .product-grid{margin-bottom:0}
+#feelport-sort{display:flex;justify-content:flex-end;margin:0 0 1rem}
+#feelport-sort select{font:inherit;font-size:14px;color:var(--text-color);background:transparent;border:1px solid #b9aba0;border-radius:4px;padding:.55em .75em;max-width:100%}
+@media(max-width:767px){
+#catalog:has(#feelport-arrival-title)>.catalog-inner{padding-top:calc(var(--header-height,64px) - 2px)}
+#feelport-arrival-title,#feelport-pickup-title{margin-bottom:14px}
+#catalog:has(#feelport-arrival-title){scroll-margin-top:var(--header-height,64px)}
+}
+@media(min-width:768px){
+#catalog .catalog-title-block:has(>#feelport-sort:not([hidden])){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:max(20px,min(3vw,30px))}
+#catalog .catalog-title-block:has(>#feelport-sort:not([hidden]))>#feelport-arrival-title,
+#catalog .catalog-title-block:has(>#feelport-sort:not([hidden]))>#feelport-sort{margin:0}
+#feelport-sort + [role=status]{flex-basis:100%}
+}
