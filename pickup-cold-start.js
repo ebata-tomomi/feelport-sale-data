@@ -12,6 +12,26 @@
     .replace(/【\s*[A-Z](?:\s*(?:訳あり|難あり|訳有り))?\s*】/gi, ' ')
     .trim().replace(/\s+/g, ' ').toLowerCase() || idOf(card);
 
+
+  function orderVariants(cards) {
+    const groups = new Map();
+    cards.forEach((card, index) => {
+      const title = card.querySelector('.product-title')?.textContent.normalize('NFKC').trim();
+      const match = title?.match(/^(.+?)\s*【\s*([A-Z])\s*(?:(?:訳|難)\s*(?:あり|有り))?\s*】$/u);
+      if (!match || !match[1].trim()) return;
+      const name = match[1].trim();
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push({card, index, variant: match[2]});
+    });
+    const result = [...cards];
+    for (const group of groups.values()) {
+      if (group.length < 2 || new Set(group.map(item => item.variant)).size !== group.length) continue;
+      const ordered = [...group].sort((a, b) => a.variant.charCodeAt(0) - b.variant.charCodeAt(0));
+      group.forEach(({index}, i) => { result[index] = ordered[i].card; });
+    }
+    return result;
+  }
+
   async function feed(timeout = 2500) {
     const response = await fetch(assets + 'daily_pickup.json', {
       cache: 'no-store', signal: AbortSignal.timeout(timeout)
@@ -73,6 +93,14 @@
     const grid = catalog.querySelector('[data-load-items-grid]');
     const pickup = catalog.querySelector('#daily-pickup');
     if (!grid || !pickup) return;
+    if (canCommit()) {
+      const cards = [...grid.querySelectorAll(':scope > .product-card')];
+      const first = cards.slice(0, 12);
+      const ordered = orderVariants(first);
+      if (ordered.some((card, index) => card !== first[index])) {
+        grid.replaceChildren(...ordered, ...cards.slice(12));
+      }
+    }
     const groups = pickup.querySelector('.product-grid');
     groups.className = grid.className;
     const known = new Map();
@@ -87,8 +115,8 @@
     const current = [...grid.querySelectorAll(':scope > .product-card')];
     const canUpdateNew = canCommit();
     const order = new Map((payload?.all || []).map((id, index) => [id, index]));
-    const fresh = canUpdateNew ? [...known.values()].filter(card => idOf(card) && !unavailable(card))
-      .sort((a, b) => (order.get(idOf(a)) ?? Infinity) - (order.get(idOf(b)) ?? Infinity)).slice(0, 12)
+    const fresh = canUpdateNew ? orderVariants([...known.values()].filter(card => idOf(card) && !unavailable(card))
+      .sort((a, b) => (order.get(idOf(a)) ?? Infinity) - (order.get(idOf(b)) ?? Infinity)).slice(0, 12))
       : current.slice(0, 12);
     const used = new Set(fresh.map(keyOf));
     const ids = new Set(fresh.map(idOf));
@@ -142,7 +170,7 @@
     const native = [...ordered];
     const byDate = new Map((payload?.all || []).map((id, index) => [id, index]));
     const dateOrder = (a, b) => (byDate.get(idOf(a)) ?? Infinity) - (byDate.get(idOf(b)) ?? Infinity);
-    if (mode === 'newest') ordered.sort(dateOrder);
+    if (mode === 'newest') ordered = orderVariants(ordered.sort(dateOrder));
     if (mode === 'price-low' || mode === 'price-high') {
       const prices = new Map(ordered.map(card => [card, salePrice(card)]));
       ordered.sort((a, b) => {
