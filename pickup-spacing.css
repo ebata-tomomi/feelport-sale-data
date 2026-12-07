@@ -1,0 +1,48 @@
+main:has(>.home-picks) > #catalog:has(#feelport-arrival-title) > .catalog-inner {
+  padding-top: 6px;
+}
+#catalog:has(#feelport-arrival-title) .item-list-actions {
+  margin-top: 30px;
+}
+#catalog #daily-pickup {
+  margin-top: clamp(36px, 5.5vw, 86px);
+}
+body:has(.feelport-catalog-link-wrap) .feelport-instagram {
+  padding-bottom: 48px;
+}
+body:has(.feelport-instagram) .feelport-catalog-link-wrap {
+  padding-top: 7px;
+}
+html[data-fp-tools-scrolled] #site > header .header-actions {
+  isolation: isolate;
+  position: relative;
+}
+html[data-fp-tools-scrolled] #site > header .header-actions::before {
+  content: "";
+  position: absolute;
+  inset: -3px -8px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 10px;
+  background: var(--bg-color, #fcfcf7);
+}
+@media (max-width: 767px) {
+  main:has(>.home-picks) > #catalog:has(#feelport-arrival-title) > .catalog-inner {
+    padding-top: max(0px, calc((var(--header-height, 64px) - 2px) / 2));
+  }
+  #catalog:has(#feelport-arrival-title) .item-list-actions {
+    margin-top: 24px;
+  }
+  #catalog #daily-pickup {
+    margin-top: 36px;
+  }
+  body:has(.feelport-catalog-link-wrap) .feelport-instagram {
+    padding-bottom: 36px;
+  }
+  #catalog:has(#feelport-arrival-title) .item-list-actions .item-list-more,
+  .feelport-catalog-link-wrap .feelport-catalog-link {
+    width: 72% !important;
+    min-height: 46px !important;
+    padding-block: 0 !important;
+  }
+}
