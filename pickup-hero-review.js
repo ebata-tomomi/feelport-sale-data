@@ -35,7 +35,7 @@
     if (endpoint.origin !== location.origin || endpoint.pathname.replace(/\/$/, '') !== '/load_items') return null;
     const next = Number(catalog.querySelector('[data-load-items-next-page]')?.textContent);
     const max = Number(catalog.querySelector('[data-load-items-max-page]')?.textContent);
-    if (max === 1) return {next: 2, max, pages: new Map()};
+    if (max === 1) return {next: 2, max, suffix: params.dataset.urlParams, pages: new Map()};
     if (!Number.isInteger(next) || !Number.isInteger(max) || next < 2 || max < next) return null;
     return {next, max, suffix: params.dataset.urlParams, pages: new Map()};
   }
@@ -45,7 +45,7 @@
     const pending = (async () => {
       try {
         const response = await fetch('/load_items/' + page + pager.suffix, {
-          signal, headers: {'X-Requested-With': 'XMLHttpRequest'}
+          signal, ...(pager.live ? {cache: 'no-store'} : {}), headers: {'X-Requested-With': 'XMLHttpRequest'}
         });
         if (!response.ok) return null;
         const template = document.createElement('template');
@@ -186,9 +186,10 @@
     return true;
   }
 
-  async function loadAllCards(catalog, known) {
+  async function loadAllCards(catalog, known, live = false) {
     const pager = cataloguePager(catalog);
     if (!pager) return false;
+    pager.live = live;
     const abort = new AbortController();
     const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(10500)]);
     let next = pager.next;
@@ -281,15 +282,14 @@
     const grid = catalog.querySelector('[data-load-items-grid]');
     const more = catalog.querySelector('[data-load-items-root]');
     if (!grid || !more) return false;
-    const metadata = mode === 'recommended' ? recommendations() : feed();
+    const metadata = feed();
     const known = new Map([...grid.querySelectorAll(':scope > .product-card')].filter(idOf).map(card => [idOf(card), card]));
     const [complete, payload] = await Promise.all([
       loadAllCards(catalog, known), metadata.catch(() => null)
     ]);
     // Leave BASE's native paginator available when any requested page is missing.
-    if (!canCommit() || !complete || mode === 'recommended' && !payload) return false;
+    if (!canCommit() || !complete) return false;
     let ordered = [...known.values()].filter(card => !unavailable(card));
-    const native = [...ordered];
     const byDate = new Map((payload?.all || []).map((id, index) => [id, index]));
     const dateOrder = (a, b) => (byDate.get(idOf(a)) ?? Infinity) - (byDate.get(idOf(b)) ?? Infinity);
     if (mode === 'price-low' || mode === 'price-high') {
@@ -300,20 +300,6 @@
         if (left === null || right === null) return Number(left === null) - Number(right === null) || dateOrder(a, b);
         return (mode === 'price-low' ? left - right : right - left) || dateOrder(a, b);
       });
-    }
-    if (mode === 'recommended') {
-      const keys = new Set();
-      const promoted = [];
-      for (const id of payload.priority_ids) {
-        const card = known.get(id);
-        if (!card || unavailable(card) || keys.has(keyOf(card))) continue;
-        keys.add(keyOf(card));
-        promoted.push(card);
-      }
-      const already = new Set(promoted);
-      ordered = [...promoted, ...native.filter(card => !already.has(card))];
-      catalog.dataset.fpPriorityDate = payload.as_of;
-      catalog.dataset.fpPriorityIds = JSON.stringify(payload.priority_ids);
     }
     let shown = 0;
     function appendPage(count = 24) {
@@ -330,6 +316,89 @@
     }, true);
     grid.replaceChildren();
     appendPage(72);
+    return true;
+  }
+
+  function displayCards(snapshot) {
+    if (snapshot?.version !== 1 || !Array.isArray(snapshot.cards)
+        || !snapshot.cards.length || snapshot.cards.length > 72
+        ) return null;
+    const ids = new Set();
+    const cards = [];
+    const template = document.createElement('template');
+    const allowed = {article: ['class'], a: ['class', 'href'], div: ['class'],
+      img: ['alt', 'class', 'src', 'loading'], h3: ['class'], p: ['class'], span: ['class']};
+    for (const row of snapshot.cards) {
+      if (!Array.isArray(row) || !validId(row[0]) || ids.has(row[0])
+          || typeof row[1] !== 'string' || row[1].length > 12000) return null;
+      template.innerHTML = row[1];
+      const card = template.content.firstElementChild;
+      if (template.content.childElementCount !== 1 || !card?.matches('article.product-card')
+          || idOf(card) !== row[0] || unavailable(card)) return null;
+      for (const element of [card, ...card.querySelectorAll('*')]) {
+        const tag = element.localName;
+        if (!Object.hasOwn(allowed, tag) || element.getAttributeNames().some(name => !allowed[tag].includes(name))) return null;
+        if (tag === 'a' && element.getAttribute('href') !== 'https://www.feelport.shop/items/' + row[0]) return null;
+        if (tag === 'img' && !/^https:\/\/(?:baseec-img-mng|basefile|base-ec2)\.akamaized\.net\//.test(element.getAttribute('src'))) return null;
+      }
+      cards.push(card);
+      ids.add(row[0]);
+    }
+    return {cards, ids};
+  }
+
+  async function recommendedItems(catalog) {
+    const payload = await recommendations().catch(() => null);
+    const grid = catalog.querySelector('[data-load-items-grid]');
+    const more = catalog.querySelector('[data-load-items-root]');
+    const button = more?.querySelector('[data-load-items-trigger]');
+    const pager = cataloguePager(catalog);
+    if (!grid || !button || !pager || payload?.recommendation?.as_of !== day(0)
+        || payload.recommendation?.theme !== pager.suffix || !canCommit()) return false;
+    const result = displayCards(payload.recommendation);
+    if (!result) return false;
+    const {cards, ids} = result;
+    pager.live = true;
+    const publishedIds = new Set(ids);
+    const notice = document.createElement('p');
+    notice.hidden = true;
+    notice.setAttribute('role', 'status');
+    more.after(notice);
+    grid.replaceChildren(...cards.map(prepareCard));
+    catalog.dataset.fpSnapshotRecommendation = 'true';
+    catalog.dataset.fpPriorityDate = payload.as_of;
+    catalog.dataset.fpPriorityIds = JSON.stringify(payload.priority_ids);
+    let page = 1;
+    const queue = [];
+    more.addEventListener('click', async event => {
+      if (!event.target.closest('[data-load-items-trigger]')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (button.disabled) return;
+      button.disabled = true;
+      notice.hidden = true;
+      try {
+        const signal = AbortSignal.timeout(9000);
+        while (queue.length < 24 && page <= pager.max) {
+          const live = await fetchPage(pager, page, signal);
+          if (!live) throw new Error('Could not load BASE cards');
+          for (const card of live) {
+            const id = idOf(card);
+            if (publishedIds.has(id) || unavailable(card)) continue;
+            publishedIds.add(id);
+            queue.push(card);
+          }
+          pager.pages.delete(page++);
+        }
+        grid.append(...queue.splice(0, 24).map(prepareCard));
+        more.hidden = !queue.length && page > pager.max;
+      } catch {
+        notice.textContent = '商品を取得できませんでした。「もっと見る」で再試行できます。';
+        notice.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    }, true);
     return true;
   }
 
@@ -354,6 +423,76 @@
         button.click();
       });
       if (!grew) break;
+    }
+  }
+
+  const sortMessages = {
+    newest: '新着順に並び替えています…',
+    recommended: 'おすすめ順に並び替えています…',
+    'price-low': '価格の低い順に並び替えています…',
+    'price-high': '価格の高い順に並び替えています…'
+  };
+
+  async function withSortStatus(catalog, mode, sortItems) {
+    const grid = catalog.querySelector('[data-load-items-grid]');
+    if (!grid) return sortItems();
+    if (!document.querySelector('#fp-sort-loader-style')) {
+      const style = document.createElement('style');
+      style.id = 'fp-sort-loader-style';
+      style.textContent = `#catalog .fp-sort-status {
+  position: relative;
+  height: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+#catalog .fp-sort-status-message {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: clamp(26px, 7vw, 92px);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-inline: 12px;
+  color: #8A5F68;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+#catalog .fp-sort-status-message::before {
+  content: "";
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #eee5e7;
+  border-top-color: #8A5F68;
+  border-radius: 50%;
+  animation: fp-sort-spin .8s linear infinite;
+}
+@keyframes fp-sort-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #catalog .fp-sort-status-message::before { animation: none; }
+}
+`;
+      document.head.append(style);
+    }
+    const status = document.createElement('div');
+    status.className = 'fp-sort-status';
+    status.setAttribute('role', 'status');
+    const message = document.createElement('span');
+    message.className = 'fp-sort-status-message';
+    status.append(message);
+    let deadline = 0;
+    const show = setTimeout(() => {
+      grid.before(status);
+      message.textContent = sortMessages[mode];
+      deadline = setTimeout(() => status.remove(), 12000);
+    }, 250);
+    try {
+      return await sortItems();
+    } finally {
+      clearTimeout(show);
+      clearTimeout(deadline);
+      status.remove();
     }
   }
 
@@ -382,10 +521,13 @@
           location.assign(target);
         });
       }
-      const sorted = await (mode === 'newest' ? newestItems(catalog) : allItems(catalog, mode)).catch(() => false);
+      const sorted = await withSortStatus(catalog, mode, () =>
+        mode === 'newest' ? newestItems(catalog)
+          : mode === 'recommended' ? recommendedItems(catalog) : allItems(catalog, mode)
+      ).catch(() => false);
       root.removeAttribute('data-fp-catalog-pending');
       if (!sorted) {
-        await fillNative(catalog);
+        if (mode !== 'recommended') await fillNative(catalog);
         if (sort) {
           const message = document.createElement('p');
           message.textContent = '並び替えを適用できませんでした。標準の一覧を表示しています。';
