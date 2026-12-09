@@ -361,7 +361,7 @@
     const more = catalog.querySelector('[data-load-items-root]');
     const button = more?.querySelector('[data-load-items-trigger]');
     const pager = cataloguePager(catalog);
-    if (!grid || !button || !pager || payload?.recommendation?.as_of !== day(0)
+    if (!grid || !button || !pager || ![day(0), day(1)].includes(payload?.recommendation?.as_of)
         || payload.recommendation?.theme !== pager.suffix || !canCommit()) return false;
     const result = displayCards(payload.recommendation);
     if (!result) return false;
