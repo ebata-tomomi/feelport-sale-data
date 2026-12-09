@@ -327,7 +327,7 @@
     const cards = [];
     const template = document.createElement('template');
     const allowed = {article: ['class'], a: ['class', 'href'], div: ['class'],
-      img: ['alt', 'class', 'src', 'loading'], h3: ['class'], p: ['class'], span: ['class']};
+      img: ['alt', 'class', 'src', 'loading'], h3: ['class'], p: ['class'], span: ['class'], del: ['class']};
     for (const row of snapshot.cards) {
       if (!Array.isArray(row) || !validId(row[0]) || ids.has(row[0])
           || typeof row[1] !== 'string' || row[1].length > 12000) return null;
@@ -341,6 +341,14 @@
         if (tag === 'a' && element.getAttribute('href') !== 'https://www.feelport.shop/items/' + row[0]) return null;
         if (tag === 'img' && !/^https:\/\/(?:baseec-img-mng|basefile|base-ec2)\.akamaized\.net\//.test(element.getAttribute('src'))) return null;
       }
+      // Older daily snapshots may contain a localized BASE conversion.
+      card.querySelectorAll('.product-price > :is(.proper,.sale,.list)').forEach(price => {
+        const match = price.textContent.normalize('NFKC')
+          .match(/^\s*JPY\s+([0-9]{1,3}(?:,[0-9]{3})*|[0-9]+)(?:\s*\([^()]+\))?\s*$/);
+        if (match && !price.childElementCount) {
+          price.textContent = '¥' + Number(match[1].replace(/,/g, '')).toLocaleString('ja-JP');
+        }
+      });
       cards.push(card);
       ids.add(row[0]);
     }
