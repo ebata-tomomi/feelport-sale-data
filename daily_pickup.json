@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-11",
+  "as_of": "2026-12-12",
   "new": [
     "168876593",
     "168338571",
@@ -16,51 +16,51 @@
   ],
   "pickup": [
     {
-      "id": "167074617",
+      "id": "165900965",
+      "reason": "rotation"
+    },
+    {
+      "id": "165819708",
       "reason": "milestone"
     },
     {
-      "id": "163394573",
+      "id": "157950996",
       "reason": "rotation"
     },
     {
-      "id": "157837282",
+      "id": "154673271",
       "reason": "rotation"
     },
     {
-      "id": "157226023",
+      "id": "165974762",
+      "reason": "rotation"
+    },
+    {
+      "id": "165794902",
       "reason": "milestone"
     },
     {
-      "id": "165819582",
+      "id": "157951050",
       "reason": "rotation"
     },
     {
-      "id": "163691083",
+      "id": "154673569",
       "reason": "rotation"
     },
     {
-      "id": "157892110",
+      "id": "165994619",
       "reason": "rotation"
     },
     {
-      "id": "154664532",
+      "id": "165814654",
+      "reason": "milestone"
+    },
+    {
+      "id": "158509389",
       "reason": "rotation"
     },
     {
-      "id": "165822407",
-      "reason": "rotation"
-    },
-    {
-      "id": "163811960",
-      "reason": "rotation"
-    },
-    {
-      "id": "157950936",
-      "reason": "rotation"
-    },
-    {
-      "id": "165822609",
+      "id": "165995837",
       "reason": "rotation"
     }
   ],
