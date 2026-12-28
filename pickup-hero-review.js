@@ -13,6 +13,20 @@
     .trim().replace(/\s+/g, ' ').toLowerCase() || idOf(card);
 
 
+  function representatives(cards) {
+    const seen = new Set();
+    const selected = [];
+    for (const card of cards) {
+      if (unavailable(card)) continue;
+      const key = keyOf(card);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      selected.push(card);
+      if (selected.length === 12) break;
+    }
+    return selected;
+  }
+
   async function feed(timeout = 2500) {
     const response = await fetch(assets + 'daily_pickup.json', {
       cache: 'no-store', signal: AbortSignal.timeout(timeout)
@@ -24,7 +38,9 @@
         || payload.pickup.length > 12 || !payload.pickup.every(row => row && validId(row.id) && reasons.has(row.reason))) return null;
     if (!Array.isArray(payload.all) || payload.all.length > 10000 || !payload.all.every(validId)
         || new Set(payload.all).size !== payload.all.length) return null;
-    const ids = [...payload.new, ...payload.pickup.map(row => row.id)];
+    if (payload.reserve !== undefined && (!Array.isArray(payload.reserve)
+        || !payload.reserve.every(row => row && validId(row.id) && reasons.has(row.reason)))) return null;
+    const ids = [...payload.new, ...payload.pickup.map(row => row.id), ...(payload.reserve || []).map(row => row.id)];
     return new Set(ids).size === ids.length ? payload : null;
   }
 
@@ -106,7 +122,7 @@
       await scan(batch);
       page += size;
     }
-    try { sessionStorage.setItem(key, JSON.stringify({date, pages: found})); } catch {}
+    try { sessionStorage.setItem(key, JSON.stringify({date, pages: {...hints, ...found}})); } catch {}
   }
 
   async function newestItems(catalog) {
@@ -221,7 +237,7 @@
     addUnique(known, grid.querySelectorAll(':scope > .product-card'));
     const pager = cataloguePager(catalog);
     const signal = AbortSignal.timeout(16500);
-    const native = () => [...known.values()].filter(card => !unavailable(card)).slice(0, 12);
+    const native = () => representatives(known.values());
     const initial = native();
     const current = [...grid.querySelectorAll(':scope > .product-card')];
     if (initial.some((card, index) => card !== current[index])) grid.replaceChildren(...initial);
@@ -242,16 +258,33 @@
     const pickupKnown = new Map(known);
     if (payload) await pickupCards(pager, pickupKnown, payload.pickup.map(item => item.id), payload.as_of, signal);
     const fresh = await arrivals;
+    addUnique(pickupKnown, known.values());
     const used = new Set(fresh.map(keyOf));
     const ids = new Set(fresh.map(idOf));
     const selected = [];
-    for (const item of payload?.pickup || []) {
+    let continued = 0;
+    function pick(item) {
       const card = pickupKnown.get(item.id);
-      if (!card || unavailable(card) || ids.has(item.id) || used.has(keyOf(card))) continue;
+      if (selected.length === 12 || !card || unavailable(card) || ids.has(item.id)
+          || used.has(keyOf(card)) || (item.reason === 'continued' && continued >= 2)) return;
       used.add(keyOf(card));
+      ids.add(item.id);
+      if (item.reason === 'continued') continued++;
       prepareCard(card);
       card.dataset.fpPlacementReason = item.reason;
       selected.push(card);
+    }
+    for (const item of payload?.pickup || []) pick(item);
+    // The normal 12-card path does not make extra requests. Only fill gaps
+    // from the pre-ranked eligible reserve, sharing the existing page cache.
+    const reserve = payload?.reserve || [];
+    for (let i = 0; i < reserve.length && selected.length < 12 && !signal.aborted;) {
+      const batch = reserve.slice(i, i + (12 - selected.length));
+      i += batch.length;
+      const wanted = batch.filter(item => !pickupKnown.has(item.id)
+        && !(item.reason === 'continued' && continued >= 2)).map(item => item.id);
+      if (wanted.length) await pickupCards(pager, pickupKnown, wanted, payload.as_of, signal);
+      batch.forEach(pick);
     }
     groups.replaceChildren(...selected);
     pickup.hidden = selected.length === 0;
@@ -552,7 +585,7 @@
         if (canCommit() && !catalog.dataset.fpPickupDate) {
           const grid = catalog.querySelector('[data-load-items-grid]');
           const cards = [...grid.querySelectorAll(':scope > .product-card')];
-          const first = new Set(cards.filter(card => !unavailable(card)).slice(0,12));
+          const first = new Set(representatives(cards));
           cards.forEach(card => { if (!first.has(card)) card.remove(); });
         }
         catalog.dataset.fpHomeMode = 'daily_pickup';
