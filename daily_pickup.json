@@ -1,70 +1,654 @@
 {
-  "as_of": "2026-12-28",
+  "as_of": "2026-12-29",
   "new": [
+    "171741172",
+    "171738542",
+    "171737946",
+    "171737267",
+    "171694776",
+    "171685459",
+    "171680900",
+    "171680247",
+    "171670577",
     "171565747",
     "171553748",
-    "171553107",
-    "171553057",
-    "171552681",
-    "171552666",
-    "171086020",
-    "171085838",
-    "171077344",
-    "171077317",
-    "171077297",
-    "171073598"
+    "171553107"
   ],
   "pickup": [
     {
-      "id": "167630110",
+      "id": "167636083",
       "reason": "rotation"
     },
     {
-      "id": "164839291",
+      "id": "165270030",
       "reason": "rotation"
     },
     {
-      "id": "164424573",
+      "id": "163828058",
+      "reason": "rotation"
+    },
+    {
+      "id": "160274424",
       "reason": "milestone"
     },
     {
-      "id": "160038995",
+      "id": "167897234",
+      "reason": "rotation"
+    },
+    {
+      "id": "165339262",
+      "reason": "rotation"
+    },
+    {
+      "id": "160393459",
+      "reason": "rotation"
+    },
+    {
+      "id": "160275110",
       "reason": "milestone"
     },
     {
-      "id": "167635676",
+      "id": "167898886",
       "reason": "rotation"
     },
     {
-      "id": "164889210",
+      "id": "165348611",
       "reason": "rotation"
     },
     {
-      "id": "164440255",
-      "reason": "milestone"
-    },
-    {
-      "id": "156810511",
+      "id": "160394219",
       "reason": "rotation"
     },
     {
-      "id": "167642017",
-      "reason": "rotation"
-    },
-    {
-      "id": "165268479",
-      "reason": "rotation"
-    },
-    {
-      "id": "164445379",
-      "reason": "milestone"
-    },
-    {
-      "id": "167889493",
+      "id": "167902057",
       "reason": "rotation"
     }
   ],
+  "reserve": [
+    {
+      "id": "156868968",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156869748",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156900449",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156900761",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156947671",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156950454",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165356456",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165360469",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165365263",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165365654",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165366676",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "166038657",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156605440",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156622413",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164964862",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164981005",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164981525",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165052417",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156754724",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156762811",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156771695",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165411318",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165419872",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "157832975",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165646809",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165646979",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165816778",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165818079",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "157837282",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "157892110",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "157950936",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165819582",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165822407",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165822609",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "157950996",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "157951050",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "158509389",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165794902",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165814654",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165819708",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165994619",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165995837",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "157482287",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "158509780",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165900965",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165974762",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165997259",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165997432",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165997618",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165997853",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "166185969",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "166235904",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "166184891",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "166236210",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "162181569",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "163394573",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164346004",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "166307956",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "158509250",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "158509297",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "161359357",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "161363091",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "163691083",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156233344",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "161367060",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "161478813",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164440475",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164447408",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164454232",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156233518",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156233548",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "163811960",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "163822501",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "163827354",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164449238",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164455122",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167636225",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167642586",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "168013869",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156318406",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156318678",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "162018786",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "162018811",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "162179724",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164454782",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164455211",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164466239",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167636452",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167649595",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167652387",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167675950",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156318922",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156662903",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "162179919",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "162180470",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "162180820",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164467026",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164625159",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164625313",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167653997",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167676405",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167917546",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "168338264",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "159397197",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "159397295",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "162181538",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "162182503",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "163159105",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164625371",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164707036",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164765532",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167654343",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167920205",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167933856",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "168338571",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156663170",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156810228",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164707098",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164765610",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164830606",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167654619",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "159681479",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "159681522",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "159907118",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "163827588",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164708170",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164837206",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164839131",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167627496",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "168876593",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "156810511",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "160038995",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164424573",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164440255",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164445379",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164839291",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "164889210",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "165268479",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167630110",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167635676",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167642017",
+      "reason": "quota_fill"
+    },
+    {
+      "id": "167889493",
+      "reason": "quota_fill"
+    }
+  ],
   "all": [
+    "171741172",
+    "171740778",
+    "171738542",
+    "171737946",
+    "171737267",
+    "171737212",
+    "171694776",
+    "171694749",
+    "171694744",
+    "171694739",
+    "171685459",
+    "171680900",
+    "171680247",
+    "171670577",
     "171565747",
     "171553748",
     "171553107",
@@ -133,7 +717,6 @@
     "167895498",
     "167890463",
     "167889493",
-    "167717811",
     "167676405",
     "167675950",
     "167654619",
@@ -425,7 +1008,6 @@
     "156120211",
     "156027881",
     "156027366",
-    "156026244",
     "155963984",
     "155963895",
     "155928138",
@@ -448,7 +1030,6 @@
     "155460843",
     "155460296",
     "155459923",
-    "155459500",
     "155458442",
     "155456181",
     "155451872",
